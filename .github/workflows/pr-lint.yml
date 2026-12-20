@@ -1,9 +1,12 @@
 name: PR Lint
 
-# pull_request_target runs this file from master, so a PR cannot weaken the checks that run on it. No step runs
-# PR code; the title and body are read as data (https://docs.github.com/en/actions/reference/security/secure-use).
+# pull_request, not pull_request_target: GitHub blocks pull_request_target on public repositories by default and
+# advises pull_request for a job that needs no secrets
+# (https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target). The run uses the PR's
+# copy of this file, so a PR that edits it changes its own check. The title and body are read as data
+# (https://docs.github.com/en/actions/reference/security/secure-use).
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
@@ -16,7 +19,6 @@ jobs:
     # (https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes).
     timeout-minutes: 2
     steps:
-      # No ref: for this event it is master (https://github.com/actions/checkout, v7.0.1).
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
