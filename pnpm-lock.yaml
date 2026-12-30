@@ -163,8 +163,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  domutils: '>=4.1.0'
-  fflate: '>=0.7.5'
+  domutils: '>=4.1.0 <5'
+  fflate: '>=0.7.5 <1'
 
 importers:
 

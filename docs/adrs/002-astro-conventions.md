@@ -8,7 +8,7 @@ The legacy site was a web-components repo: every component was its own custom el
 - The FSD lint plugin had `public-api` switched off for `src/pages`, so deep imports passed.
 - No layout existed, and component styles sat in `global.css`.
 
-FSD targets applications. This is a static content site with 6 routes and one client interaction. Its `pages` layer collides with `src/pages`, the only folder Astro reserves.
+FSD targets applications. This is a static content site with 9 page routes and small progressive-enhancement scripts. Its `pages` layer collides with `src/pages`, the only folder Astro reserves.
 
 ## Decision
 
