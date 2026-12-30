@@ -2,13 +2,24 @@
 - id: swiss-learning-hub
   start: 2024
   end: null
-  role: Frontend Engineer — Acting Lead & Architect
-  company: Swiss Learning Hub
+  role: Frontend Engineer — Technical Lead & Architect
+  company: Swiss Learning Hub AG (Volaris Group)
   highlights:
-    - Leading the frontend architecture and engineering of the Evento feature web migration, built with Nx and Angular.
-    - Mentoring juniors and leading the team with clear terminology, principles and high engineering standards.
-    - Among the people leading AI adoption at the company, engineering tailored user harnesses for LLM usage.
-  emphasis: [Evento, Nx, Angular, AI adoption, LLM]
+    - Technical lead and mentor for 2 frontend engineers on the incremental Evento NG web migration (upgraded through Angular 22) in an Nx monorepo. Applied DDD, server-driven UI, ADRs and fitness functions, and unified 13 duplicated dashboard apps into one widget platform.
+    - Built a WCAG 2.1 AA design system, removed Bootstrap across 4 legacy apps (90% less CSS), and wrote a Backend for Frontend (BFF) in F# (.NET) that aggregates microservices for the legacy web components app.
+    - Co-leading the company-wide AI rollout under ISO 27001 (Claude Code setup, automated guardrails and MCP). Coached at parent group Volaris Group's AI accelerator in London (10/2026).
+  emphasis:
+    [
+      Evento NG,
+      Nx,
+      Angular 22,
+      13 duplicated dashboard apps,
+      WCAG 2.1 AA,
+      90% less CSS,
+      F#,
+      ISO 27001,
+      Volaris Group,
+    ]
   skills:
     [
       Architecture,
@@ -29,9 +40,18 @@
   role: Frontend Developer
   company: IBM iX DACH
   highlights:
-    - Led frontend development of a B2B webshop for licensed hair salon professionals, with more than 10 professional brands and about 1,500 products.
+    - Led frontend development of a B2B webshop for licensed hair salon professionals, with more than 10 professional brands and about 1,500 products, built to WCAG 2.1 AA.
+    - Built reusable web components and micro frontends for a B2B and B2C automotive platform.
+    - Migrated an internal planning tool for a global beverage company to Angular and TypeScript (SSR).
     - Mentored junior frontend developers.
-  emphasis: [more than 10 professional brands, "about 1,500 products"]
+  emphasis:
+    [
+      more than 10 professional brands,
+      "about 1,500 products",
+      WCAG 2.1 AA,
+      Angular,
+      TypeScript,
+    ]
   skills:
     [
       Angular,
@@ -52,9 +72,9 @@
   start: 2019
   end: 2020
   role: Fullstack Developer
-  company: Solvistas GmbH
+  company: solvistas GmbH
   highlights:
-    - Developed and maintained 'Easy Arena', a high-traffic ticketing web app, focusing on frontend enhancements with Angular, TypeScript, and RxJS. Improved app scalability and performance in a multi-tenant architecture, utilising Java, Spring Boot and MySQL on the backend.
+    - Developed and maintained easyArena, a high-traffic ticketing web app, focusing on frontend enhancements with Angular, TypeScript, and RxJS. Improved app scalability and performance in a multi-tenant architecture, utilising Java, Spring Boot and MySQL on the backend.
   emphasis: [Angular, TypeScript, RxJS, multi-tenant, Java, Spring Boot, MySQL]
   skills:
     [Angular, TypeScript, JavaScript, Java, Spring Boot, MySQL, Agile, Scrum]
