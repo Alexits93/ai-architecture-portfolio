@@ -3,6 +3,7 @@ packages:
 minimumReleaseAge: 1440
 ignoreWorkspaceRootCheck: true
 overrides:
+  domutils: ">=4.1.0"
   fflate: ">=0.7.5"
 allowBuilds:
   "@resvg/resvg-js": true
