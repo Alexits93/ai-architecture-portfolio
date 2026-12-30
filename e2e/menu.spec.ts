@@ -97,7 +97,11 @@ for (const viewport of [
       test(`the close button covers the hamburger${scrolled ? " after scrolling" : ""}`, async ({
         page,
       }) => {
-        if (scrolled) await page.mouse.wheel(0, 600);
+        if (scrolled) {
+          await page.evaluate(() =>
+            window.scrollTo({ top: 600, behavior: "instant" }),
+          );
+        }
         const hamburger = await opener(page).boundingBox();
         await opener(page).click();
         await expect(menu(page)).toBeVisible();
@@ -113,25 +117,25 @@ for (const viewport of [
 
 // The sticky header keeps z-index 1, enough to stay above positioned page content (the home hero, the post reader)
 // once the old 10000 is gone; the open menu needs none, it sits in the top layer.
+// Instant scroll plus a single evaluate avoids Firefox's async smooth-scroll race between boundingBox and elementFromPoint.
 const POST_ROUTE = `/${globSync("blog/*/index.html", { cwd: "dist" })[0].replace(/index\.html$/, "")}`;
 for (const route of ["/", POST_ROUTE]) {
   test(`the scrolled header on ${route} stays above the page content`, async ({
     page,
   }) => {
     await page.goto(route);
-    await page.mouse.wheel(0, 600);
-    await expect
-      .poll(() => page.evaluate(() => window.scrollY))
-      .toBeGreaterThan(0);
-    const box = await opener(page).boundingBox();
-    assert(box !== null);
-    const onTop = await page.evaluate(
-      ([x, y]) => {
-        const hit = document.elementFromPoint(x, y);
-        return hit !== null && hit.closest("header") !== null;
-      },
-      [box.x + box.width / 2, box.y + box.height / 2],
+    await page.evaluate(() =>
+      window.scrollTo({ top: 600, behavior: "instant" }),
     );
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    const onTop = await opener(page).evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      );
+      return hit !== null && hit.closest("header") !== null;
+    });
     expect(onTop).toBe(true);
   });
 }

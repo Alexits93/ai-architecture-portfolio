@@ -101,3 +101,14 @@ test("the names are gone once the transition ran", async ({ page }) => {
     )
     .toBe(0);
 });
+
+test.describe("under reduced motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("skips naming post-title during navigation", async ({ page }) => {
+    await page.goto("/blog/");
+    await page.locator(".blog-post-thumbnail .link").first().click();
+    await expect(page).toHaveURL(/\/blog\/.+\/$/);
+    expect(await groups(page)).not.toContain("post-title");
+  });
+});

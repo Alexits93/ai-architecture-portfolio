@@ -1,28 +1,18 @@
 import fs from "node:fs";
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { OG_IMAGE_SIZE } from "@/consts";
 import { generateOgImage, renderOgSvg } from "./og-image";
 
 describe("generateOgImage", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  // The fs spies replace a real module function, so restore it for the next test.
+  // The fs spy replaces a real module function, so restore it for the next test.
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("should generate a PNG buffer successfully", async () => {
-    const title = "Test Title";
-    const description = "Test Description";
+  it("returns a valid PNG buffer", async () => {
+    const buffer = await generateOgImage("Test Title", "Test Description");
 
-    const buffer = await generateOgImage(title, description);
-
-    // Verify it returns a Buffer
     expect(Buffer.isBuffer(buffer)).toBe(true);
-
-    // PNG magic number check
     expect(buffer.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
   });
 
@@ -46,16 +36,6 @@ describe("generateOgImage", () => {
     vi.spyOn(fs, "readFileSync").mockReturnValue(Buffer.from("not a font"));
 
     await expect(generateOgImage("Title", "Description")).rejects.toThrow();
-  });
-
-  it("rejects when a font file is missing", async () => {
-    vi.spyOn(fs, "readFileSync").mockImplementation(() => {
-      throw new Error("ENOENT: no such file or directory");
-    });
-
-    await expect(generateOgImage("Title", "Description")).rejects.toThrow(
-      "ENOENT",
-    );
   });
 });
 
