@@ -1,5 +1,5 @@
 ---
-updated: 2026-10-16
+updated: 2026-12-17
 ---
 
 - Working on my indie game in Godot with GDScript.
