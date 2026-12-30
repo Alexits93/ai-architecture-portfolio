@@ -7,7 +7,7 @@ The legacy site was a web-components repo: every component was a custom element 
 The host for the static output must meet six requirements:
 
 1. EU company and infrastructure (owner preference).
-2. Serves `public/_headers` unchanged: CSP `frame-ancestors`, HSTS, nosniff, COOP/COEP/CORP and the `/_astro/*` cache rule.
+2. Serves `public/_headers` unchanged: CSP `frame-ancestors`, HSTS, nosniff, COOP/CORP and the `/_astro/*` cache rule.
 3. Custom domain with automatic HTTPS.
 4. Builds on the host from the repo, so deploys need no CI job or upload step.
 5. Password-protected staging on the same host as production, until go-live.
