@@ -6,7 +6,6 @@ import Cv from "@/pages/cv.astro";
 import { SITE, SOCIAL_LINKS } from "@/consts";
 
 // Vitest has no collection data, so the experience entry is a fixture.
-// e2e/cv-experience.spec.ts checks the real entries on the built page.
 const entry: CollectionEntry<"experience"> = {
   id: "acme",
   collection: "experience",
