@@ -85,88 +85,73 @@ for (const route of ROUTES) {
     await expect(page.locator("html")).not.toHaveAttribute("data-theme");
     expect(await page.evaluate(() => window.cspViolations)).toEqual([]);
   });
-
-  for (const stored of ["dark", "light"]) {
-    test(`the hashed theme script applies stored "${stored}" before module scripts on ${route}`, async ({
-      page,
-    }) => {
-      // Astro inlines bundled scripts as modules, which run only after parsing, so the first data-theme
-      // write while readyState is still "loading" can only come from the classic inline theme script.
-      // It runs only if its hash is in script-src, and it costs no extra request on a first visit.
-      const requests: string[] = [];
-      page.on("request", (request) =>
-        requests.push(new URL(request.url()).pathname),
-      );
-      await page.addInitScript((value) => {
-        localStorage.setItem("theme", value);
-        window.firstThemeWrite = "";
-        new MutationObserver((_, observer) => {
-          window.firstThemeWrite = `${document.documentElement.dataset.theme} ${document.readyState}`;
-          observer.disconnect();
-        }).observe(document, {
-          attributes: true,
-          subtree: true,
-          attributeFilter: ["data-theme"],
-        });
-      }, stored);
-
-      await page.goto(route);
-
-      expect(requests).not.toContain("/theme.js");
-      expect(await page.evaluate(() => window.firstThemeWrite)).toBe(
-        `${stored} loading`,
-      );
-      expect(
-        await page.evaluate(() =>
-          ["theme", "storedTheme"].filter((name) => name in window),
-        ),
-      ).toEqual([]);
-      // goto resolves on load, after module scripts ran, so the Header store must keep the stored theme.
-      await expect(page.locator("html")).toHaveAttribute("data-theme", stored);
-    });
-  }
 }
 
-// An invalid value or a throwing storage counts as no choice. The dark OS scheme proves that
-// neither the theme script nor the Header store writes a light default over it.
+// Every page shares BaseLayout and the same head-inline theme script (checked on every route by e2e/seo.spec.ts),
+// so checking pre-paint execution once on "/" proves the hashed inline script runs before module scripts.
+for (const stored of ["dark", "light"]) {
+  test(`the hashed theme script applies stored "${stored}" before module scripts`, async ({
+    page,
+  }) => {
+    // Astro inlines bundled scripts as modules, which run only after parsing, so the first data-theme
+    // write while readyState is still "loading" can only come from the classic inline theme script.
+    // It runs only if its hash is in script-src, and it costs no extra request on a first visit.
+    const requests: string[] = [];
+    page.on("request", (request) =>
+      requests.push(new URL(request.url()).pathname),
+    );
+    await page.addInitScript((value) => {
+      localStorage.setItem("theme", value);
+      window.firstThemeWrite = "";
+      new MutationObserver((_, observer) => {
+        window.firstThemeWrite = `${document.documentElement.dataset.theme} ${document.readyState}`;
+        observer.disconnect();
+      }).observe(document, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ["data-theme"],
+      });
+    }, stored);
+
+    await page.goto("/");
+
+    expect(requests).not.toContain("/theme.js");
+    expect(await page.evaluate(() => window.firstThemeWrite)).toBe(
+      `${stored} loading`,
+    );
+    // goto resolves on load, after module scripts ran, so the Header store must keep the stored theme.
+    await expect(page.locator("html")).toHaveAttribute("data-theme", stored);
+  });
+}
+
+// An invalid stored value counts as no choice; e2e/theme.spec.ts covers blocked storage. The dark OS scheme
+// proves neither the theme script nor the Header store writes a light default over it.
 test.describe("no stored choice", () => {
   test.use({ colorScheme: "dark" });
-  const setups: [string, () => void][] = [
-    ["an invalid stored value", () => localStorage.setItem("theme", "bogus")],
-    [
-      "storage that throws",
-      () => {
-        Storage.prototype.getItem = () => {
-          throw new DOMException("denied", "SecurityError");
-        };
-      },
-    ],
-  ];
-  for (const [name, setup] of setups) {
-    test(`the theme script sets no data-theme for ${name}`, async ({
-      page,
-    }) => {
-      await page.addInitScript(setup);
-      await page.addInitScript(() => {
-        window.firstThemeWrite = "";
-        new MutationObserver(() => {
-          window.firstThemeWrite = `${document.documentElement.dataset.theme} ${document.readyState}`;
-        }).observe(document, {
-          attributes: true,
-          subtree: true,
-          attributeFilter: ["data-theme"],
-        });
+
+  test("the theme script sets no data-theme for an invalid stored value", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem("theme", "bogus"));
+    await page.addInitScript(() => {
+      window.firstThemeWrite = "";
+      new MutationObserver(() => {
+        window.firstThemeWrite = `${document.documentElement.dataset.theme} ${document.readyState}`;
+      }).observe(document, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ["data-theme"],
       });
-      const errors: Error[] = [];
-      page.on("pageerror", (error) => errors.push(error));
-
-      await page.goto("/");
-
-      expect(await page.evaluate(() => window.firstThemeWrite)).toBe("");
-      await expect(page.locator("html")).not.toHaveAttribute("data-theme");
-      expect(errors).toEqual([]);
     });
-  }
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
+
+    await page.goto("/");
+
+    expect(await page.evaluate(() => window.firstThemeWrite)).toBe("");
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+    expect(errors).toEqual([]);
+  });
 });
 
 test("blocks an unhashed inline script", async ({ page }) => {

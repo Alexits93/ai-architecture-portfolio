@@ -34,12 +34,17 @@ jobs:
         run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
 
       # GitHub's closing keywords (https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
-      # Dependabot PRs have no Task issue (#238); the login check is GitHub's documented way to identify them
+      # Dependabot PRs (#238) and trivial chore/docs/style/content PRs need no Task issue; the login check is GitHub's
+      # documented way to identify Dependabot
       # (https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions).
       - name: Check the PR closes an issue
         if: github.event.pull_request.user.login != 'dependabot[bot]'
         env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
         # A block scalar: in a plain YAML scalar, " #" starts a comment and cuts the command.
         run: |
+          if printf '%s\n' "$PR_TITLE" | grep -qE '^(chore|docs|style)(\([^)]+\))?:|^[a-z]+\(content\):'; then
+            exit 0
+          fi
           printf '%s\n' "$PR_BODY" | grep -qiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?):? #[0-9]+' || { echo "The PR body must close an issue, for example 'Closes #123'."; exit 1; }

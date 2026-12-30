@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { globSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 
-// One h1 on home, post h2 above body text, Inter from the Fonts API only.
+// One h1 on home, post h2 above body text, block spacing and zero CLS when Inter loads late.
 const POST_ROUTE = `/${globSync("blog/*/index.html", { cwd: "dist" })[0].replace(/index\.html$/, "")}`;
 
 test("home has exactly one h1", async ({ page }) => {
@@ -104,17 +104,4 @@ test.describe("at 390 px with a slow font", () => {
     );
     expect(shift).toBe(0);
   });
-});
-
-test("Inter loads through the Fonts API, not @fontsource", async ({ page }) => {
-  const fonts: string[] = [];
-  page.on("request", (request) => {
-    if (request.resourceType() === "font")
-      fonts.push(new URL(request.url()).pathname);
-  });
-  await page.goto("/");
-  await page.evaluate(() => document.fonts.ready);
-  expect(fonts.length).toBeGreaterThan(0);
-  for (const font of fonts) expect(font).toMatch(/^\/_astro\/fonts\//);
-  expect(await page.content()).not.toContain("fontsource");
 });

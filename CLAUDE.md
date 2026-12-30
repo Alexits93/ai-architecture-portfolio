@@ -35,10 +35,10 @@ Before removing, find why it was added (`git log -S`, the PR or issue) and who u
 ## Workflow
 
 0. Start of a session: `pnpm build && pnpm exec playwright test --project=chromium`. Fix anything the last session left broken before new work.
-1. One GitHub Task issue per change (`.github/ISSUE_TEMPLATE/task.yml`), and one PR per Task. Read it with `gh issue view <N>`. The owner reviews every PR, so size it for one sitting: one concern, under about 400 changed lines without the lockfile and deleted files (https://google.github.io/eng-practices/review/developer/small-cls.html). A larger change becomes several Tasks merged in order. Mechanical changes (formatting, renames, comment cleanup) get their own PR, apart from behavior changes.
-2. Branch with `gh issue develop <N> --base master --name <type>/<N>-<slug> --checkout`.
+1. One GitHub Task issue per behavior change (`.github/ISSUE_TEMPLATE/task.yml`), and one PR per Task; trivial `chore`, `docs`, `style` and `*(content)` PRs need no issue. Read the issue with `gh issue view <N>`. The owner reviews every PR, so size it for one sitting: one concern, under about 400 changed lines without the lockfile and deleted files (https://google.github.io/eng-practices/review/developer/small-cls.html). A larger change becomes several Tasks merged in order. Mechanical changes (formatting, renames, comment cleanup) get their own PR, apart from behavior changes.
+2. Branch with `gh issue develop <N> --base master --name <type>/<N>-<slug> --checkout` (or `git switch -c <type>/<slug> master` when no issue is needed).
 3. A test for the behavior at risk (a regression test first for a bug, see `.claude/rules/testing.md`), then the code, until `pnpm check` passes. Conventional Commits.
-4. Open the PR once `pnpm check`, the e2e run and the live check pass, with `.github/PULL_REQUEST_TEMPLATE.md`, `Closes #N` and a Conventional Commits title (it becomes the squash commit). The owner reviews and merges; then run the `after-merge` skill.
+4. Open the PR once `pnpm check`, the e2e run and the live check pass, with `.github/PULL_REQUEST_TEMPLATE.md`, `Closes #N` (when closing an issue) and a Conventional Commits title (it becomes the squash commit). The owner reviews and merges; then run the `after-merge` skill.
 5. End of a session: leave a clean state. Everything committed; unfinished work pushed to a draft PR, never a half-done tree.
 
 ## Gotchas
